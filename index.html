@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我們在哪裡？｜七段旅行回憶</title>
+<style>
+:root{--ink:#443d32;--paper:#f5eddb;--muted:#7e7563;--green:#405e51;--gold:#bd955a;--line:#d9cbb2}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{font-family: "Noto Serif TC", "Songti TC", "PingFang TC", Georgia, serif;background:#e7dcc5;color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #cf8a45;outline-offset:3px}
+.app{height:100dvh;display:flex;flex-direction:column;gap:0;background:radial-gradient(ellipse at 40% 0,#fff9e9 0,#e7dcc5 95%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px clamp(14px,2.5vw,32px);border-bottom:1px solid var(--line);background:#f8f1e2;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand mark{background:#405e51;color:#fff5e0;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-size:22px;flex-shrink:0}.brand h1{margin:0;font-size:clamp(17px,2.2vw,24px);letter-spacing:.08em;white-space:nowrap;font-weight:600}.brand small{display:block;font:11px sans-serif;color:var(--muted);letter-spacing:.12em;margin-top:3px}
+.score{display:flex;align-items:center;gap:10px;font:13px sans-serif;font-weight:600;white-space:nowrap}.score b{font:600 22px Georgia,serif;color:var(--green)}.dots{display:flex;gap:5px}.dots span{display:block;width:9px;height:9px;border:1px solid #ae9c7d;border-radius:100%;transition:background .3s,transform .3s}.dots span.on{background:var(--green);border-color:var(--green);transform:scale(1.15)}
+.workspace{flex:1;min-height:0;padding:8px;position:relative;display:flex;flex-direction:column}
+.viewport{flex:1;min-height:0;position:relative;overflow:hidden;background:#d3c4a9;border:1px solid #bcac8e;box-shadow:0 4px 18px #674c2730 inset;touch-action:none;cursor:grab;isolation:isolate}
+.viewport.dragging{cursor:grabbing}.stage{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform;user-select:none;pointer-events:none}
+.stage img,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.stage img{object-fit:fill;user-select:none;-webkit-user-drag:none}
+.hotspot{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;border-radius:50%;padding:0;pointer-events:auto;cursor:pointer;opacity:1;min-width:10px;min-height:10px;outline:0}
+.hotspot:focus-visible{outline:2px dashed #fff7d9;outline-offset:2px}.hotspot.found{border:6px solid #fff3c3;box-shadow:0 0 0 6px #456250,0 0 45px #ffe09980;background:#f3d99925}
+.hotspot.found:after{content:'✓';position:absolute;right:-12px;top:-15px;background:#405e51;color:#fff7e0;font:bold 36px sans-serif;width:51px;height:51px;display:grid;place-items:center;border-radius:50%;border:1px solid #fff3c3}
+.hotspot.hint{border:6px solid #fff5cc;box-shadow:0 0 0 9px #b8763f;animation:hintPulse 1.3s ease-out infinite}
+@keyframes hintPulse{0%{box-shadow:0 0 0 6px #bb873fdd}100%{box-shadow:0 0 0 45px #bb873f00}}
+.tools{position:absolute;right:17px;bottom:17px;display:flex;gap:5px;align-items:center;background:#f9f2e3f2;padding:5px;border:1px solid #d2c4aa;border-radius:12px;box-shadow:0 3px 12px #32271e28;z-index:5}
+.tools button{border:0;background:transparent;border-radius:7px;min-width:37px;height:38px;display:grid;place-items:center;font-family:Arial,sans-serif;font-size:21px;font-weight:400;line-height:1}.tools button:hover{background:#e5d9bf}.tools button:disabled{opacity:.35;cursor:default}.tools .zoom-label{font:11px sans-serif;min-width:32px;text-align:center;color:var(--muted)}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px clamp(12px,2.5vw,28px) 10px;border-top:1px solid var(--line);background:#f7efdf;flex-shrink:0;font:12px sans-serif}.hint-text{color:var(--muted);line-height:1.4}
+.actions{display:flex;gap:8px;align-items:center;flex-shrink:0}.btn{border:1px solid #c9bba2;border-radius:7px;background:#fff9ed;padding:8px 12px;font:13px sans-serif;white-space:nowrap}.btn:hover{background:#ede2cd}.btn.primary{background:var(--green);border-color:var(--green);color:#fff9eb}.btn.primary:hover{background:#324b40}.btn:disabled{opacity:.45;cursor:default}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%) translateY(-12px);pointer-events:none;opacity:0;padding:9px 15px;max-width:90%;background:#fcf6e9f2;border:1px solid #c5b493;border-radius:50px;box-shadow:0 3px 16px #442b1730;font:13px sans-serif;transition:.25s;z-index:6;text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+dialog{border:1px solid #c8b79a;width:min(420px,calc(100vw - 28px));max-height:90dvh;overflow:auto;padding:0;background:#fff8e9;color:var(--ink);box-shadow:0 15px 75px #2c2118aa;border-radius:15px}dialog::backdrop{background:#2b281c90;backdrop-filter:blur(3px)}
+.modal-image{width:100%;max-height:48dvh;object-fit:contain;background:#ece0ca;display:block}
+.modal-copy{padding:18px 21px 20px;text-align:center}.modal-copy h2{font-size:23px;margin:4px 0 9px;font-weight:600;letter-spacing:.025em}.modal-copy p{font-size:14px;line-height:1.65;margin:0 0 18px;color:#71624e}.modal-copy .label{font:11px sans-serif;letter-spacing:.15em;color:var(--green);font-weight:bold}.modal-copy .btn{width:100%;padding:12px}
+.close{position:absolute;right:10px;top:10px;border:1px solid #fff3dd;background:#453e31bb;color:#fff9eb;width:33px;height:33px;border-radius:50%;font:22px sans-serif;line-height:1}
+.complete-art{padding:28px 22px 7px;text-align:center;font-size:45px}
+@media(max-width:620px){.header{padding:9px 10px}.brand mark{width:33px;height:33px;font-size:18px}.brand small{display:none}.brand h1{letter-spacing:.025em}.score{gap:5px;font-size:11px}.score b{font-size:19px}.dots{gap:3px}.dots span{width:7px;height:7px}.workspace{padding:4px}.bottom{padding:7px 8px;gap:6px;align-items:center}.hint-text{font-size:10px;max-width:100px}.actions{gap:5px}.btn{font-size:12px;padding:8px 9px}.tools{right:9px;bottom:9px}.tools button{width:32px;min-width:32px;height:34px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head>
+<body><main class="app">
+  <header class="header">
+    <div class="brand"><mark aria-hidden="true">⌖</mark><div><h1>我們在哪裡？</h1><small>七段旅行回憶</small></div></div>
+    <div class="score" aria-label="已找到的回憶"><div class="dots" id="dots" aria-hidden="true"></div><div><b id="count">0</b> / 7</div></div>
+  </header>
+  <section class="workspace">
+    <div class="viewport" id="viewport" aria-label="旅行樂園插畫，拖曳或縮放尋找七段回憶">
+      <div class="stage" id="stage"><img id="art" alt="融合各地旅遊場景的大型手繪樂園，七組相同的夫妻藏於人群中" draggable="false"><canvas id="fx" aria-hidden="true"></canvas><div id="targets"></div></div>
+      <div class="toast" id="toast" aria-live="polite"></div>
+    </div>
+    <div class="tools" aria-label="地圖縮放">
+      <button id="out" title="縮小" aria-label="縮小">−</button><span class="zoom-label" id="zoomLabel">100%</span><button id="in" title="放大" aria-label="放大">+</button><button id="home" title="全景" aria-label="回到全景">⌂</button>
+    </div>
+  </section>
+  <footer class="bottom"><span class="hint-text">拖曳移動 · 雙指／滾輪縮放 · 點擊找到的你們</span><div class="actions"><button class="btn" id="motion" aria-pressed="true">❚❚ 動畫</button><button class="btn" id="reset">重來</button><button class="btn primary" id="hint">給我提示</button></div></footer>
+</main>
+<dialog id="memory"><button class="close" id="close" aria-label="關閉">×</button><img class="modal-image" id="memoryImg" alt=""><div class="modal-copy"><div class="label" id="memoryLabel"></div><h2 id="memoryTitle"></h2><p id="memoryDesc"></p><button class="btn primary" id="continue">繼續尋找</button></div></dialog>
+<dialog id="finish"><div class="complete-art">✦</div><div class="modal-copy"><div class="label">7 / 7</div><h2>原來我們一直在一起。</h2><p>從一頓日常的飯，到不同城市的風景。<br>七段回憶，全都找到了。</p><button class="btn primary" id="finishClose">回到我們的世界</button></div></dialog>
+<script>
+const DATA={"width":4608,"height":3072,"image":"assets/art-hd.webp","memories":[{"x":14.322916666666666,"y":63.4765625,"w":4.427083333333333,"h":8.10546875,"photo":"assets/memory-1.webp","title":"一起吃飯","desc":"你笑著對鏡頭自拍，阿胖拿著碗和黃色湯匙。"},{"x":14.6484375,"y":29.98046875,"w":3.90625,"h":7.421875,"photo":"assets/memory-2.webp","title":"金色大廳","desc":"華麗的吊燈、金色雕花和紅色欄杆，你們靠在一起。"},{"x":88.73697916666667,"y":29.39453125,"w":3.90625,"h":9.765625,"photo":"assets/memory-3.webp","title":"釜山影展 2026","desc":"戴著影展識別證，一起走過紅毯。"},{"x":17.7734375,"y":90.8203125,"w":6.575520833333333,"h":12.890625,"photo":"assets/memory-4.webp","title":"冬日的日本","desc":"在木屋旁的長椅上坐著，兩個人手裡都拿著手機。"},{"x":59.049479166666664,"y":80.56640625,"w":4.8828125,"h":11.42578125,"photo":"assets/memory-5.webp","title":"西班牙的午後","desc":"穿著拼布情侶褲，站在綠色運河旁，阿胖手裡拿著冰飲。"},{"x":88.8671875,"y":63.0859375,"w":4.231770833333333,"h":9.375,"photo":"assets/memory-6.webp","title":"日本寺院","desc":"在樹影與寺院前並肩，他手上還拿著一件外套。"},{"x":67.90364583333333,"y":10.44921875,"w":3.4505208333333335,"h":4.8828125,"photo":"assets/memory-7.webp","title":"熱氣球上的我們","desc":"從空中看風景，他搭著你的肩，你們笑著靠在一起。"}],"water":[{"poly":[[34,50.5],[38,52],[43,53.4],[47,58],[47,62],[53,65],[61,69.2],[65,73.7],[66,78],[61,79.3],[53,79.4],[47,77],[42,74],[36,70],[34,66],[35.5,62],[38.6,57]],"box":[34,51,32,29]},{"poly":[[42,43],[44,40],[50,36],[55,32],[58,30],[62,31],[64,34],[58,38.5],[55,44.5],[52,45.5],[51,41],[48,41]],"box":[42,30,22,16]}],"glints":[[11.5,17.0,1.4],[6.8,23,1.1],[14.5,40.6,1.2],[40,20.7,1.0],[43.5,20.7,1],[47.5,20.7,0.9],[49,11.2,0.7],[54.7,11.4,0.7],[53.4,15.2,0.75],[4.9,54.3,0.6],[19.1,55.1,0.6],[70.2,20.4,0.8]],"patches":[{"x":62.0,"y":0,"w":11.8,"h":15.5,"speed":0.75,"phase":0.1,"amount":3.1},{"x":47.9,"y":0.0,"w":4.2,"h":6.5,"speed":0.66,"phase":1.2,"amount":1.5},{"x":80.7,"y":2.2,"w":4.6,"h":7.2,"speed":0.84,"phase":2.4,"amount":1.8},{"x":83.5,"y":0,"w":4.7,"h":5.4,"speed":0.63,"phase":1.9,"amount":1.7}]};
+const art=document.querySelector('#art'),stage=document.querySelector('#stage'),viewport=document.querySelector('#viewport'),canvas=document.querySelector('#fx'),ctx=canvas.getContext('2d'),modal=document.querySelector('#memory'),finish=document.querySelector('#finish');
+let W=DATA.width,H=DATA.height,base=1,zoom=1,x=0,y=0,found=new Set(),hinted=-1,hintTimer,toastTimer,anim=!matchMedia('(prefers-reduced-motion: reduce)').matches,raf=0,started=performance.now(),dragged=false;
+const $=s=>document.querySelector(s),targets=[];
+stage.style.width=W+'px';stage.style.height=H+'px';canvas.width=1536;canvas.height=1024;ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+art.src=DATA.image;
+for(let i=0;i<DATA.memories.length;i++){const m=DATA.memories[i],b=document.createElement('button');b.className='hotspot';b.style.left=m.x+'%';b.style.top=m.y+'%';b.style.width=m.w+'%';b.style.height=m.h+'%';b.title='';b.setAttribute('aria-label','探索回憶區域 '+(i+1));b.addEventListener('click',e=>{e.stopPropagation();if(!dragged)discover(i)});$('#targets').appendChild(b);targets.push(b);const dot=document.createElement('span');$('#dots').appendChild(dot)}
+function fit(){base=Math.min(viewport.clientWidth/W,viewport.clientHeight/H)}
+function clamp(){const s=base*zoom,vw=viewport.clientWidth,vh=viewport.clientHeight,sw=W*s,sh=H*s;x=sw<=vw?(vw-sw)/2:Math.max(vw-sw,Math.min(0,x));y=sh<=vh?(vh-sh)/2:Math.max(vh-sh,Math.min(0,y))}
+function render(){clamp();stage.style.transform='translate('+x+'px,'+y+'px) scale('+(base*zoom)+')';$('#zoomLabel').textContent=Math.round(zoom*100)+'%';$('#out').disabled=zoom<=1.001;$('#in').disabled=zoom>=5.999}
+function home(){zoom=1;fit();x=(viewport.clientWidth-W*base)/2;y=(viewport.clientHeight-H*base)/2;render()}
+function changeZoom(next,cx,cy){next=Math.max(1,Math.min(6,next));const old=base*zoom,newS=base*next;const ax=(cx-x)/old,ay=(cy-y)/old;zoom=next;x=cx-ax*newS;y=cy-ay*newS;render()}
+function centerZoom(z){changeZoom(z,viewport.clientWidth/2,viewport.clientHeight/2)}
+$('#in').onclick=()=>centerZoom(zoom*1.4);$('#out').onclick=()=>centerZoom(zoom/1.4);$('#home').onclick=home;
+viewport.addEventListener('wheel',e=>{e.preventDefault();const r=viewport.getBoundingClientRect();changeZoom(zoom*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+viewport.addEventListener('dblclick',e=>{if(e.target.closest('.hotspot'))return;const r=viewport.getBoundingClientRect();changeZoom(zoom<4?zoom*1.7:1,e.clientX-r.left,e.clientY-r.top)});
+const pointers=new Map();let last=null,pinch=null;
+function point(e){let r=viewport.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+function mid(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
+viewport.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;if(pointers.size===0){dragged=false;last=point(e);pinch=null}pointers.set(e.pointerId,point(e));if(pointers.size===2){pinch=mid(...pointers.values());dragged=true;for(const id of pointers.keys())viewport.setPointerCapture(id)}});
+viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;let p=point(e),prev=pointers.get(e.pointerId);pointers.set(e.pointerId,p);if(pointers.size===2){let now=mid(...pointers.values());if(pinch&&pinch.d>0){changeZoom(zoom*now.d/pinch.d,pinch.x,pinch.y);x+=now.x-pinch.x;y+=now.y-pinch.y;render()}pinch=now;return}if(!dragged&&last&&Math.hypot(p.x-last.x,p.y-last.y)>5){dragged=true;viewport.setPointerCapture(e.pointerId);viewport.classList.add('dragging')}if(dragged){x+=p.x-prev.x;y+=p.y-prev.y;render()}});
+function pointerEnd(e){pointers.delete(e.pointerId);if(pointers.size===1){last=[...pointers.values()][0];pinch=null}if(!pointers.size){viewport.classList.remove('dragging');setTimeout(()=>dragged=false,0)}}
+viewport.addEventListener('pointerup',pointerEnd);viewport.addEventListener('pointercancel',pointerEnd);viewport.addEventListener('lostpointercapture',pointerEnd);
+new ResizeObserver(()=>{const old=base*zoom,cx=(viewport.clientWidth/2-x)/(old||1),cy=(viewport.clientHeight/2-y)/(old||1);fit();if(!zoom||zoom===1)home();else{x=viewport.clientWidth/2-cx*base*zoom;y=viewport.clientHeight/2-cy*base*zoom;render()}}).observe(viewport);
+function toast(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3000)}
+function update(){targets.forEach((b,i)=>{b.classList.toggle('found',found.has(i));$('#dots').children[i].classList.toggle('on',found.has(i))});$('#count').textContent=found.size;$('#hint').disabled=found.size===7;try{localStorage.setItem('our-memory-park-v1',JSON.stringify([...found]))}catch{}}
+function discover(i){clearHint();const first=!found.has(i);found.add(i);update();const m=DATA.memories[i];$('#memoryImg').src=m.photo;$('#memoryImg').alt=m.title+' 的原始合照';$('#memoryLabel').textContent=first?'找到一段回憶 · '+found.size+' / 7':'重溫回憶 · '+found.size+' / 7';$('#memoryTitle').textContent=m.title;$('#memoryDesc').textContent=m.desc;$('#continue').textContent=found.size===7?'完成探索':'繼續尋找';modal.showModal()}
+function clearHint(){clearTimeout(hintTimer);targets.forEach(b=>b.classList.remove('hint'));hinted=-1}
+function nextHint(){clearHint();let ids=DATA.memories.map((m,i)=>i).filter(i=>!found.has(i));if(!ids.length)return;hinted=ids[Math.floor(Math.random()*ids.length)];let m=DATA.memories[hinted];zoom=Math.max(zoom,Math.min(3.2,Math.max(1.6,520/viewport.clientWidth)));x=viewport.clientWidth/2-W*m.x/100*base*zoom;y=viewport.clientHeight/2-H*m.y/100*base*zoom;render();targets[hinted].classList.add('hint');toast('找找閃爍圈裡的你們');hintTimer=setTimeout(clearHint,6500)}
+$('#hint').onclick=nextHint;$('#reset').onclick=()=>{found.clear();clearHint();update();home();toast('重新開始探索')};$('#close').onclick=()=>modal.close();$('#continue').onclick=()=>modal.close();modal.addEventListener('close',()=>{if(found.size===7&&!finish.open)finish.showModal()});$('#finishClose').onclick=()=>finish.close();
+try{const saved=JSON.parse(localStorage.getItem('our-memory-park-v1')||'[]');found=new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<7))}catch{}update();
+function updateMotion(){$('#motion').textContent=anim?'❚❚ 動畫':'▷ 動畫';$('#motion').setAttribute('aria-pressed',String(anim));if(anim&&!raf)raf=requestAnimationFrame(frame);if(!anim){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,W,H)}}
+$('#motion').onclick=()=>{anim=!anim;updateMotion()};
+const rng=(()=>{let n=4916;return()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296}})();
+const dust=Array.from({length:24},()=>({x:rng()*W,y:rng()*H,r:.7+rng()*1.15,phase:rng()*6.28,s:2+rng()*6}));
+const waters=DATA.water||[],glints=DATA.glints||[],patches=DATA.patches||[];
+let patchCanvas=document.createElement('canvas'),pc=patchCanvas.getContext('2d'),lastFrame=0;
+function polygon(points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0]*W/100,p[1]*H/100):ctx.moveTo(p[0]*W/100,p[1]*H/100));ctx.closePath()}
+function frame(now){if(!anim){raf=0;return}raf=requestAnimationFrame(frame);if(!art.complete||!art.naturalWidth)return;if(now-lastFrame<30)return;lastFrame=now;const t=(now-started)/1000;ctx.clearRect(0,0,W,H);
+// Subtle localized optical movement: feathered patches of the original painting, never displacing figures.
+for(const p of patches){const px=Math.round(p.x*W/100),py=Math.round(p.y*H/100),pw=Math.round(p.w*W/100),ph=Math.round(p.h*H/100);patchCanvas.width=pw;patchCanvas.height=ph;let dx=Math.sin(t*p.speed+p.phase)*p.amount*3,dy=Math.cos(t*p.speed*.72+p.phase)*p.amount*1.95;pc.globalCompositeOperation='source-over';pc.drawImage(art,-px+dx,-py+dy,W,H);pc.globalCompositeOperation='destination-in';let g=pc.createRadialGradient(pw/2,ph/2,Math.min(pw,ph)*.20,pw/2,ph/2,Math.min(pw,ph)*.5);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.97)');g.addColorStop(1,'rgba(0,0,0,0)');pc.fillStyle=g;pc.fillRect(0,0,pw,ph);ctx.drawImage(patchCanvas,px,py)}
+for(let k=0;k<waters.length;k++){const water=waters[k];ctx.save();polygon(water.poly);ctx.clip();let [a,b,c,d]=water.box.map((v,i)=>v*(i%2?H:W)/100);for(let j=0;j<12;j++){let u=(Math.sin(j*37.137+k*7.77)*10000)%1;u=u<0?u+1:u;let v=(Math.cos(j*13.17+k*9.1)*10000)%1;v=v<0?v+1:v;const f=(t*.12+u)%1,yy=b+v*d,xx=a+f*c;let alpha=(.09+.10*Math.sin(t*1.6+j))*Math.sin(Math.PI*f);ctx.strokeStyle='rgba(253,246,218,'+Math.max(0,alpha)+')';ctx.lineWidth=2.7+(j%3)*1.05;ctx.beginPath();ctx.moveTo(xx,yy);ctx.quadraticCurveTo(xx+15+(j%7)*3,yy-3,xx+33+(j%10)*3,yy);ctx.stroke()}ctx.restore()}
+for(let j=0;j<glints.length;j++){let p=glints[j],xx=p[0]*W/100,yy=p[1]*H/100,r=(p[2]||1.1)*W/100,alpha=.10+.055*Math.sin(t*2.2+j*1.7);let g=ctx.createRadialGradient(xx,yy,0,xx,yy,r);g.addColorStop(0,'rgba(255,226,145,'+alpha+')');g.addColorStop(1,'rgba(255,226,145,0)');ctx.fillStyle=g;ctx.fillRect(xx-r,yy-r,r*2,r*2)}
+// Small distant birds, drawn like pencil marks, drift naturally across the sky.
+for(let j=0;j<4;j++){let bx=W*(.31+((t*.006+j*.031)% .27)),by=H*(.032+.014*Math.sin(j*1.8+t*.3));let wing=1.0+Math.sin(t*5+j)*1.1;ctx.strokeStyle='rgba(63,65,54,.45)';ctx.lineWidth=2.7;ctx.beginPath();ctx.moveTo(bx-9,by-wing*3);ctx.quadraticCurveTo(bx-4.8,by-3,bx,by+3);ctx.quadraticCurveTo(bx+4.8,by-3,bx+9,by-wing*3);ctx.stroke()}
+for(const d of dust){const px=(d.x+t*d.s)%W,py=d.y+Math.sin(t*.66+d.phase)*8;ctx.fillStyle='rgba(255,248,218,'+(.11+.07*Math.sin(t+d.phase))+')';ctx.beginPath();ctx.ellipse(px,py,d.r*3,d.r*1.95,0,0,Math.PI*2);ctx.fill()}}
+art.addEventListener('load',()=>{home();updateMotion()});home();updateMotion();
+</script></body></html>
